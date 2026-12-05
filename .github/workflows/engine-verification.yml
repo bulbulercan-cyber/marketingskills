@@ -23,7 +23,7 @@ jobs:
       - name: Real local HTTP, SQLite, Node integration and scheduler checks
         working-directory: engine
         run: |
-          python -m unittest -v test_demand test_crawl.Integration test_pipeline.Pipeline.test_pipeline_clean test_pipeline.Pipeline.test_pipeline_findings test_pipeline.Pipeline.test_pipeline_incomplete test_monitor.Monitor.test_real_scheduled_audit test_monitor.Monitor.test_concurrent_claim test_monitor.Monitor.test_expired_lease_recovery test_monitor.Monitor.test_real_blocked_destination
+          python -m unittest -v test_connectors_planner test_repair test_demand test_crawl.Integration test_pipeline.Pipeline.test_pipeline_clean test_pipeline.Pipeline.test_pipeline_findings test_pipeline.Pipeline.test_pipeline_incomplete test_monitor.Monitor.test_real_scheduled_audit test_monitor.Monitor.test_concurrent_claim test_monitor.Monitor.test_expired_lease_recovery test_monitor.Monitor.test_real_blocked_destination
   public-smoke:
     if: github.repository == 'bulbulercan-cyber/marketingskills' && github.event_name == 'push'
     runs-on: ubuntu-latest
@@ -52,4 +52,23 @@ jobs:
               print({'requests': result['requests'], 'observed_pages': len(result['observations']), 'verified_html_200': good, 'complete': result['complete'], 'pipeline_status': report['status'], 'audit_findings': len(audit['findings']) if audit else None, 'collector_findings': len(result['findings']), 'collection_errors': len(result['errors'])})
               if good < 3 or audit is None:
                   raise SystemExit('Public multi-page collection and SEO audit not verified')
+          PY
+
+  public-research:
+    if: github.repository == 'bulbulercan-cyber/marketingskills' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Verify actual Crossref response
+        working-directory: engine
+        run: |
+          python - <<'PY'
+          from connectors import research
+          result = research("generative engine optimization", "2025-01-01", 5)
+          assert result["records"], "No records returned"
+          print({"provider": result["provider"], "record_count":len(result["records"]), "sha256":result["response_sha256"],"first_doi":result["records"][0].get("DOI")})
           PY
