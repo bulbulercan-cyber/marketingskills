@@ -23,7 +23,7 @@ jobs:
       - name: Real local HTTP, SQLite, Node integration and scheduler checks
         working-directory: engine
         run: |
-          python -m unittest -v test_model_review test_connectors_planner test_repair test_demand test_crawl.Integration test_pipeline.Pipeline.test_pipeline_clean test_pipeline.Pipeline.test_pipeline_findings test_pipeline.Pipeline.test_pipeline_incomplete test_monitor.Monitor.test_real_scheduled_audit test_monitor.Monitor.test_concurrent_claim test_monitor.Monitor.test_expired_lease_recovery test_monitor.Monitor.test_real_blocked_destination
+          python -m unittest -v test_measurement_changes.Measurement test_measurement_changes.Change.test_real_changed_page test_measurement_changes.Change.test_partial_coverage_not_deletion test_model_review test_connectors_planner test_repair test_demand test_crawl.Integration test_pipeline.Pipeline.test_pipeline_clean test_pipeline.Pipeline.test_pipeline_findings test_pipeline.Pipeline.test_pipeline_incomplete test_monitor.Monitor.test_real_scheduled_audit test_monitor.Monitor.test_concurrent_claim test_monitor.Monitor.test_expired_lease_recovery test_monitor.Monitor.test_real_blocked_destination
   public-smoke:
     if: github.repository == 'bulbulercan-cyber/marketingskills' && github.event_name == 'push'
     runs-on: ubuntu-latest
