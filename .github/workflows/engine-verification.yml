@@ -33,17 +33,23 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.13'
-      - name: Verify real public HTTP response, without publishing URLs or bodies
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify real public HTTP-to-SEO pipeline, without publishing URLs or bodies
         working-directory: engine
         run: |
           python - <<'PY'
           import tempfile
           from pathlib import Path
           from crawl import crawl
+          from pipeline import assess
           with tempfile.TemporaryDirectory() as root:
-              result = crawl('https://satisofisi.com', str(Path(root)/'evidence.sqlite'), limit=1, delay=1)
-              good = any(p['status'] == 200 and 'title' in p for p in result['observations'])
-              print({'requests': result['requests'], 'observed_pages': len(result['observations']), 'complete': result['complete'], 'verified_html_200': good})
-              if not good:
-                  raise SystemExit('Public HTML collection not verified')
+              result = crawl('https://satisofisi.com', str(Path(root)/'evidence.sqlite'), limit=10, delay=1)
+              report = assess(result)
+              good = sum(p['status'] == 200 and 'title' in p for p in result['observations'])
+              audit = report['audit']
+              print({'requests': result['requests'], 'observed_pages': len(result['observations']), 'verified_html_200': good, 'complete': result['complete'], 'pipeline_status': report['status'], 'audit_findings': len(audit['findings']) if audit else None, 'collector_findings': len(result['findings']), 'collection_errors': len(result['errors'])})
+              if good < 3 or audit is None:
+                  raise SystemExit('Public multi-page collection and SEO audit not verified')
           PY
