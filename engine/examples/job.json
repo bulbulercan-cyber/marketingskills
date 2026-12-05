@@ -1,0 +1,30 @@
+{
+  "id": "example-audit",
+  "type": "seo-audit",
+  "pages": [
+    {
+      "url": "https://example.com/en",
+      "status": 200,
+      "title": "English",
+      "canonical": "https://example.com/en",
+      "indexable": true,
+      "robotsAllowed": true,
+      "hreflang": {
+        "en": "https://example.com/en",
+        "tr": "https://example.com/tr"
+      }
+    },
+    {
+      "url": "https://example.com/tr",
+      "status": 200,
+      "title": "Türkçe",
+      "canonical": "https://example.com/tr",
+      "indexable": true,
+      "robotsAllowed": true,
+      "hreflang": {
+        "en": "https://example.com/en",
+        "tr": "https://example.com/tr"
+      }
+    }
+  ]
+}
