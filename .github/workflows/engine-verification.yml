@@ -1,0 +1,49 @@
+name: Engine verification
+on:
+  push:
+    branches: ['kaimoi/execution-engine-v0.1']
+    paths: ['engine/**', '.github/workflows/engine-verification.yml']
+  pull_request:
+    paths: ['engine/**', '.github/workflows/engine-verification.yml']
+permissions:
+  contents: read
+jobs:
+  local-integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: node --test engine/core.test.mjs
+      - name: Real local HTTP, SQLite, Node integration and scheduler checks
+        working-directory: engine
+        run: |
+          python -m unittest -v test_crawl.Integration test_pipeline.Pipeline.test_pipeline_clean test_pipeline.Pipeline.test_pipeline_findings test_pipeline.Pipeline.test_pipeline_incomplete test_monitor.Monitor.test_real_scheduled_audit test_monitor.Monitor.test_concurrent_claim test_monitor.Monitor.test_expired_lease_recovery test_monitor.Monitor.test_real_blocked_destination
+  public-smoke:
+    if: github.repository == 'bulbulercan-cyber/marketingskills' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Verify real public HTTP response, without publishing URLs or bodies
+        working-directory: engine
+        run: |
+          python - <<'PY'
+          import tempfile
+          from pathlib import Path
+          from crawl import crawl
+          with tempfile.TemporaryDirectory() as root:
+              result = crawl('https://satisofisi.com', str(Path(root)/'evidence.sqlite'), limit=1, delay=1)
+              good = any(p['status'] == 200 and 'title' in p for p in result['observations'])
+              print({'requests': result['requests'], 'observed_pages': len(result['observations']), 'complete': result['complete'], 'verified_html_200': good})
+              if not good:
+                  raise SystemExit('Public HTML collection not verified')
+          PY
