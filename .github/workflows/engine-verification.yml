@@ -72,3 +72,27 @@ jobs:
           assert result["records"], "No records returned"
           print({"provider": result["provider"], "record_count":len(result["records"]), "sha256":result["response_sha256"],"first_doi":result["records"][0].get("DOI")})
           PY
+
+  browser-integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m pip install playwright==1.57.0
+      - run: python -m playwright install --with-deps chromium
+      - name: Real Chromium JavaScript and network policy checks
+        working-directory: engine
+        run: python -m unittest -v test_render.Browser.test_js_changes_dom test_render.Browser.test_blocked_cross_origin_and_robots
+      - name: Bounded live browser observation
+        if: github.repository == 'bulbulercan-cyber/marketingskills' && github.event_name == 'push'
+        working-directory: engine
+        run: |
+          python - <<'PY'
+          from render import render
+          result=render("https://satisofisi.com/",12,.25,1000)
+          print({"document_observed":bool(result["static"]), "dom_observed":bool(result["dom"]), "requests":len(result["requests"]), "blocked":len(result["blocked"]), "complete":result["complete"], "title_changed":result["static"]["title"]!=result["dom"]["title"]})
+          assert result["static"] and result["dom"]
+          PY
